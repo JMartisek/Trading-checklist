@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entry checklist</title>
+<meta name="claude:search" content="Checklist before entering a trade, built for a phone. The person taps gates, red flags and bonuses, gets a rating A, B or C with position size, and saves the setup as taken, skipped or missed. A second view lists the week's trades, takes results and copies rows for a spreadsheet. White or black ground with one large coloured signal band. Also: trade journal, pre-trade checklist, setup scorecard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..800&display=swap" rel="stylesheet">
+<style>
+/* Návěstidlo: jeden velký barevný pruh nahoře říká beru / neberu, pod ním jen řádky na klepnutí */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#0b0b0b,#f4f4f4);--mut:light-dark(#5a5a5a,#a6a6a6);
+--line:light-dark(#d6d6d6,#343434);--pan:light-dark(#f2f2f2,#1b1b1b);
+--ok:light-dark(#0a7a3c,#46d483);--warn:light-dark(#9a5700,#f4b53c);--bad:light-dark(#d90429,#ff5468);--on:light-dark(#fff,#0b0b0b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.w{max-width:1040px;margin:0 auto;padding-inline:max(16px,3vw)}
+h2{font-size:19px;font-weight:700;line-height:1.2;margin:0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:10px}
+.top h1{font-size:18px;font-weight:800;margin:0;white-space:nowrap}
+.tabs{display:flex;gap:4px}
+.tabs button{min-height:44px;padding:8px 10px;white-space:nowrap;border:0;border-bottom:3px solid transparent;background:none;font-weight:600;color:var(--mut)}
+.tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.sig{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg);transition:background .15s}
+.sig[data-r=A]{background:var(--ok);color:var(--on)}.sig[data-r=B]{background:var(--warn);color:var(--on)}.sig[data-r=C]{background:var(--bad);color:var(--on)}
+.sig .w{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 16px;align-items:center;padding-block:8px;min-height:92px}
+.sig b{font-size:76px;line-height:1;font-weight:800;font-stretch:112%;min-width:54px;text-align:center}
+.sig strong{display:block;font-size:20px;line-height:1.2}
+.sig span{display:block;font-size:15px;line-height:1.35;margin-top:3px}
+</style>
+<div class="w top"><h1>Entry checklist</h1><div class="tabs" role="group" aria-label="Zobrazení"><button type="button" id="tabA">Checklist</button><button type="button" id="tabB">Obchody</button></div></div>
+<div class="sig" id="sig" data-r="-" role="status" aria-live="polite"><div class="w"><b id="sL">–</b><div><strong id="sM">Vyber směr</strong><span id="sS"></span></div></div></div>
+
+<style>
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:0 40px;padding-block:6px 24px}
+@media(min-width:820px){.cols{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.s{padding-block:16px;border-bottom:1px solid var(--line)}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.b{min-height:48px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-weight:600;line-height:1.2}
+.b[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.b.y[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:var(--on)}
+.b.n[aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:var(--on)}
+.b.big{min-height:56px;font-size:18px}
+.b.old[aria-pressed=true]{background:var(--bg);color:var(--ink);border-style:dashed;border-color:var(--ink)}
+.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding-block:7px}
+.r .t{font-weight:600;line-height:1.25}.r small,.hint{display:block;color:var(--mut);font-size:14px;font-weight:400;line-height:1.35}
+.yn{display:grid;grid-template-columns:52px 52px;gap:6px}.yn .b{font-size:19px;padding:0}
+.auto{font-weight:700;text-align:right}.auto[data-o=y]{color:var(--ok)}.auto[data-o=n]{color:var(--bad)}
+.list{display:grid;gap:6px}.list .b{text-align:left;padding:10px 14px;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips .b{min-height:44px;font-weight:500;font-size:15px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+input,textarea{width:100%;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
+textarea{min-height:72px;resize:vertical;display:block}
+.lnk{min-height:44px;padding:8px 0;border:0;background:none;font-weight:600;text-decoration:underline;text-underline-offset:3px;font-size:15px}
+.calc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+.calc div{background:var(--pan);border-radius:8px;padding:9px 12px}.calc span{display:block;font-size:14px;color:var(--mut)}.calc strong{font-size:21px;font-weight:700;white-space:nowrap}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:19px;font-weight:700}
+summary em{font:400 14px Archivo,sans-serif;color:var(--mut)}
+details>*:not(summary){margin-top:8px}
+.warnbox{background:var(--bad);color:var(--on);border-radius:8px;padding:12px 14px;font-weight:600;margin-top:14px}
+.go{position:sticky;bottom:0;z-index:4;background:var(--bg);border-top:1.5px solid var(--ink);padding-block:10px max(10px,env(safe-area-inset-bottom))}
+.go .w{display:grid;gap:8px}
+.go .main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:8px}
+.go .b:disabled{opacity:.45;cursor:not-allowed}
+.go .b.pri:not(:disabled){background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<main id="vA">
+<div class="w cols">
+ <div>
+  <section class="s" id="retro" hidden>
+   <div class="sh"><h2 id="retroH">Zpětný zápis</h2><button class="lnk" type="button" id="retroX">Zrušit</button></div>
+   <div class="seg" id="kindR"></div>
+   <div class="two" style="margin-top:10px"><div><label for="fDate">Datum</label><input id="fDate" type="date"></div><div><label for="fTime2">Čas</label><input id="fTime2" type="time"></div></div>
+  </section>
+  <section class="s">
+   <div class="seg" id="pair"></div>
+   <div class="seg" id="side" style="margin-top:6px"></div>
+  </section>
+  <section class="s">
+   <div class="sh"><h2>4H trend</h2><button class="lnk" type="button" id="mkOk" hidden>Pořád platí</button></div>
+   <div class="r"><div class="t">Swing<small id="mkAt"></small></div><div class="yn" id="mkS"></div></div>
+   <div class="r"><div class="t">Internal<small>jen pro záznam</small></div><div class="yn" id="mkI"></div></div>
+  </section>
+  <section class="s">
+   <h2 style="margin-bottom:6px">Brány</h2>
+   <div class="r"><div class="t">4H swing ve směru</div><div class="auto" id="a4h">–</div></div>
+   <div id="gates"></div>
+   <div class="r"><div class="t">Zadáno 9:00–17:00<small id="tmS"></small></div><div class="auto" id="aTm">–</div></div>
+   <div id="tmBox" hidden style="max-width:180px"><label for="fTime">Zadám v</label><input id="fTime" type="time"></div>
+   <button class="lnk" type="button" id="tmB">Zadám v jiný čas</button>
+  </section>
+  <section class="s">
+   <div class="sh"><h2>Red flagy</h2><button class="b y" type="button" id="clean">Žádný neplatí</button></div>
+   <div class="list" id="flags"></div>
+  </section>
+ </div>
+ <div>
+  <section class="s">
+   <div class="sh"><h2>Bonusy</h2><span class="hint">aspoň jeden = A</span></div>
+   <div class="list" id="bonus"></div>
+  </section>
+  <section class="s">
+   <h2 style="margin-bottom:10px">Velikost pozice</h2>
+   <div class="two"><div><label for="fSl" id="lSl">SL</label><input id="fSl" inputmode="decimal" autocomplete="off"></div><div><label for="fTp" id="lTp">TP</label><input id="fTp" inputmode="decimal" autocomplete="off"></div></div>
+   <div class="calc"><div><span>RR</span><strong id="cRR">–</strong></div><div><span>Lot</span><strong id="cLot">–</strong></div><div><span>Risk</span><strong id="cRisk">–</strong></div></div>
+   <p class="hint" id="cNote" style="margin:8px 0 0"></p>
+   <details id="acctD" style="margin-top:6px"><summary style="font-size:15px;font-weight:600"><span id="acctS">Účet</span><em>upravit</em></summary>
+    <label for="fAcct">Velikost účtu (USD)</label><input id="fAcct" inputmode="decimal" autocomplete="off">
+    <div class="seg" id="base" style="margin-top:8px"></div>
+   </details>
+  </section>
+  <section class="s">
+   <details id="moreD"><summary><span>Další konfluence</span><em id="moreS">jen pro záznam</em></summary>
+    <p class="hint" style="margin-bottom:0">Klepnutí: podporuje, druhé klepnutí: proti, třetí: nic.</p>
+    <div class="chips" id="extra"></div>
+    <label style="margin-top:14px">Zdroj nápadu</label><div class="chips" id="src"></div>
+   </details>
+  </section>
+  <section class="s" style="border-bottom:0">
+   <label for="fNote">Poznámka</label><textarea id="fNote" placeholder="Co vidím, pocit před vstupem"></textarea>
+   <div class="warnbox" id="dayWarn" hidden></div>
+  </section>
+ </div>
+</div>
+</main>
+<div class="go" id="go"><div class="w">
+ <div id="why" hidden><label>Proč ho neberu?</label><div class="chips" id="reason"></div></div>
+ <div class="main" id="goNow"><button class="b big pri" type="button" id="take">Beru</button><button class="b big" type="button" id="skip">Skip</button></div>
+ <button class="b big pri" type="button" id="saveR" hidden>Uložit</button>
+ <button class="lnk" type="button" id="toRetro" style="padding:0">Zapsat zpětně (missed)</button>
+</div></div>
+
+<style>
+.wk{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-block:12px}
+.wk strong{font-size:20px;text-align:center}.wk .b{min-width:48px}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:2px solid var(--ink)}
+.nums div{padding:10px 8px 10px 0}.nums b{display:block;font-size:clamp(28px,8vw,44px);line-height:1;font-weight:800;font-stretch:112%;white-space:nowrap}.nums span{font-size:14px;color:var(--mut)}
+.grp{padding-top:22px}.grp h2{padding-bottom:8px;border-bottom:1px solid var(--line)}
+.tr{padding-block:12px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px}
+.tr>b{font-size:36px;line-height:1;font-weight:800}.tr>b[data-r=A]{color:var(--ok)}.tr>b[data-r=B]{color:var(--warn)}.tr>b[data-r=C]{color:var(--bad)}
+.tr p{margin:0}.tr .m{font-weight:600}.tr .d{color:var(--mut);font-size:15px}
+.tr .act{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.tr .act .b{min-height:44px;font-size:15px}.tr .act input{width:84px;min-height:44px}
+.tr .lnk{font-size:14px;margin-right:12px;color:inherit}
+.empty{color:var(--mut);padding-block:14px;margin:0}
+.x{display:flex;flex-wrap:wrap;gap:8px;padding-block:24px 40px}
+.st{font-size:14px;color:var(--mut);margin:0;width:100%}
+#toast{position:fixed;left:50%;top:12px;width:max-content;transform:translateX(-50%);max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:8px;font-weight:600;z-index:9}
+</style>
+<main id="vB" hidden><div class="w">
+ <div class="wk"><button class="b" type="button" id="wkP" aria-label="Předchozí týden">‹</button><strong id="wkT"></strong><button class="b" type="button" id="wkN" aria-label="Další týden">›</button></div>
+ <div class="nums" id="nums"></div>
+ <div id="rows"></div>
+ <div class="x">
+  <button class="b" type="button" id="cpW">Kopírovat týden do Excelu</button>
+  <button class="b" type="button" id="cpA">Kopírovat vše s hlavičkou</button>
+  <button class="b" type="button" id="nOn" aria-pressed="true">Zapisovat i do Notionu</button>
+  <textarea id="cpF" hidden aria-label="Data ke zkopírování"></textarea>
+  <p class="st" id="stat"></p>
+ </div>
+</div></main>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+const VER='1.1',LS='entry-checklist-1',NS='36a1137d-0496-8059-8d51-000b1e0dbffb';
+const PAIRS={XAU:{n:'XAU/USD',u:'body',val:1},EUR:{n:'EUR/USD',u:'pipy',val:10}};
+const GATES=[['s15','15M swing ve směru',''],['i15','15M internal ve směru','poslední I-BOS ve směru, pullback nezavřel za začátkem pohybu'],['news','Bez velkých zpráv','během obchodu žádné NFP, CPI ani FOMC']];
+const FLAGS=[['zone','Malá zóna v pohybu nebo první pullback po něm'],['sl','Za SL leží další čerstvá zóna'],['dop','2. test dOpen nebo další obchod po TP'],['h4z','Jdu do opačné 4H zóny'],['doubt','Mám pochybnost']];
+const BONUS=[['ny','Vstup v NY session'],['fib','Fib 0.382 nebo GP v zóně'],['dop','dOpen v zóně, první test dne'],['sd','Zóna leží ve 4H S&D']];
+const EXTRA=[['dt','Denní trend'],['db','Denní bias'],['dsd','Denní S&D'],['bos','Průraz struktury'],['lq','LQ sweep'],['vwap','VWAP'],['npoc','nPOC'],['dnpoc','Daily nPOC'],['pdhl','PDH/PDL'],['bal','Balance level'],['dopx','dOpen v cestě k TP'],['oto','Otočení 15:40–16:10']];
+const SRC=['Moje analýza','Potvrdil mentor','Cizí nápad','Impulz'];
+const WHY=['pocit','nejsem u grafu','limit dne','zprávy','jiné'];
+const KIND={taken:'Vzato',skipped:'Skipped',missed:'Missed'};
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const p2=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const hm=d=>p2(d.getHours())+':'+p2(d.getMinutes());
+const num=v=>{const n=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'));return Number.isFinite(n)?n:NaN};
+const r2=v=>Math.round(v*100)/100;
+const cz=(v,d=2)=>v==null||Number.isNaN(v)?'':new Intl.NumberFormat('cs-CZ',{minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
+const xl=v=>v==null||v===''||Number.isNaN(v)?'':String(r2(v)).replace('.',',');
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c,12)};
+const DAY=['ne','po','út','st','čt','pá','so'];
+const nice=s=>{const d=pd(s);return DAY[d.getDay()]+' '+d.getDate()+'. '+(d.getMonth()+1)+'.'};
+const mon=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate(),12);x.setDate(x.getDate()-(x.getDay()+6)%7);return x};
+const wkNo=d=>{const t=mon(d);t.setDate(t.getDate()+3);const y=t.getFullYear(),j=mon(new Date(y,0,4,12));return{y,n:1+Math.round((t-j)/6048e5)}};
+const sess=t=>t<'08:00'?'Asie':t<'09:00'?'Frankfurt':t<'14:00'?'London':'NY';
+const fresh=()=>({mode:'now',kindR:'missed',pair:'XAU',side:'',time:'',date:'',g:{},flags:{},clean:false,bonus:{},ny:null,ex:{},src:SRC[0],sl:'',tp:'',note:'',reason:'',ask:false,mk:{},id:null});
+let D=fresh(),M={XAU:{},EUR:{}},P={acct:'50000',base:'1',notion:true},T={},OUT={},view='A',wk=mon(new Date()),db=null,mcp=null,dbState='načítám';
+
+const local=()=>{try{localStorage.setItem(LS,JSON.stringify({D,M,P,OUT,C:Object.values(T).slice(-120)}))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem(LS));if(s){D={...fresh(),...s.D};M={...M,...s.M};P={...P,...s.P};OUT=s.OUT||{};(s.C||[]).forEach(r=>T[r.id]=r)}}catch(e){}
+
+/* ---------- výpočty ---------- */
+const all=()=>{const m={...T};for(const[k,v]of Object.entries(OUT)){if(v.del)delete m[k];else m[k]=v.rec}return Object.values(m).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time))};
+const own=()=>D.mode==='retro'||D.id;
+const mk=()=>own()?D.mk:M[D.pair];
+const mkFresh=()=>own()?true:!!M[D.pair].at&&ymd(new Date(M[D.pair].at))===ymd(new Date());
+const early=()=>!D.time&&!own()&&hm(new Date())>='04:00'&&hm(new Date())<'09:00';
+const tNow=()=>D.time||(own()?'':early()?'09:00':hm(new Date()));
+const dNow=()=>own()&&D.date?D.date:ymd(new Date());
+const nyOn=()=>D.ny==null?tNow()>='14:00':D.ny;
+function rate(){
+ const dir=D.side==='long'?'u':D.side==='short'?'d':'',k=mk(),t=tNow(),fail=[],left=[];
+ if(!dir)left.push('směr');
+ if(!k.s||!mkFresh())left.push('4H trend');
+ const h4=dir&&k.s&&mkFresh()?k.s===dir:null;if(h4===false)fail.push('proti 4H swingu');
+ GATES.forEach(([i,n])=>{if(D.g[i]==='n')fail.push(i==='news'?'velké zprávy':n.replace(' ve směru',' není ve směru'));else if(D.g[i]!=='y')left.push(i==='news'?'zprávy':n.replace(' ve směru',''))});
+ const tm=t?t>='09:00'&&t<='17:00':null;if(tm===false)fail.push('zadáno mimo 9–17');if(tm===null)left.push('čas');
+ const fl=FLAGS.filter(([i])=>D.flags[i]).map(f=>f[1]);fail.push(...fl.map(f=>f[0].toLowerCase()+f.slice(1)));if(!fl.length&&!D.clean)left.push('red flagy');
+ const bn=BONUS.filter(([i])=>i==='ny'?nyOn():D.bonus[i]).length;
+ const pts=(h4?1:0)+(D.g.s15==='y'&&D.g.i15==='y'?1:0)+bn;
+ return{r:fail.length?'C':left.length?'-':bn?'A':'B',fail,left,h4,tm,bn,pts};
+}
+function size(r){
+ const sl=num(D.sl),tp=num(D.tp),ac=num(P.acct),f=r==='A'?1:r==='B'?.5:0,pct=num(P.base)*f,val=PAIRS[D.pair].val;
+ const rr=sl>0&&tp>0?r2(tp/sl):NaN,amt=ac*pct/100,lot=sl>0&&amt>0?Math.floor((amt/(sl*val)+1e-9)*100)/100:NaN;
+ return{sl,tp,rr,pct,amt,lot};
+}
+function day(){
+ const t=all().filter(x=>x.kind==='taken'&&x.date===dNow()&&x.id!==D.id&&x.res!=='NF');
+ if(t.some(x=>x.res==='SL'))return'Dnes už máš ztrátu. Podle plánu je konec dne pro oba páry.';
+ if(t.length>=2)return'Dnes už máš 2 obchody. Víc jich plán nedovoluje.';
+ return'';
+}
+
+/* ---------- kreslení formuláře ---------- */
+const btn=(k,v,l,c='')=>`<button type="button" class="b ${c}" data-k="${k}" data-v="${v}">${l}</button>`;
+$('pair').innerHTML=Object.entries(PAIRS).map(([k,p])=>btn('pair',k,p.n)).join('');
+$('side').innerHTML=btn('side','long','Long','big')+btn('side','short','Short','big');
+$('kindR').innerHTML=btn('kindR','missed','Missed')+btn('kindR','skipped','Skipped')+btn('kindR','taken','Vzato bez checklistu');
+$('mkS').innerHTML=btn('mks','u','↑')+btn('mks','d','↓');$('mkI').innerHTML=btn('mki','u','↑')+btn('mki','d','↓');
+$('mkS').querySelectorAll('button').forEach((b,i)=>b.ariaLabel='4H swing '+['nahoru','dolů'][i]);$('mkI').querySelectorAll('button').forEach((b,i)=>b.ariaLabel='4H internal '+['nahoru','dolů'][i]);
+$('gates').innerHTML=GATES.map(([i,t,h])=>`<div class="r"><div class="t">${t}${h?`<small>${h}</small>`:''}</div><div class="yn" role="group" aria-label="${t}">${btn('g.'+i,'y','✓','y')}${btn('g.'+i,'n','✗','n')}</div></div>`).join('');
+$('flags').innerHTML=FLAGS.map(([i,t])=>btn('f.'+i,'1',t,'n')).join('');
+$('bonus').innerHTML=BONUS.map(([i,t])=>btn('b.'+i,'1',esc(t),'y')).join('');
+$('extra').innerHTML=EXTRA.map(([i,t])=>btn('x.'+i,'1',esc(t))).join('');
+$('src').innerHTML=SRC.map(s=>btn('src',s,s)).join('');
+$('reason').innerHTML=WHY.map(s=>btn('reason',s,s)).join('');
+$('base').innerHTML=btn('base','1','V plusu: 1 %')+btn('base','0.5','V mínusu: 0,5 %');
+
+const F={fDate:'date',fTime:'time',fTime2:'time',fSl:'sl',fTp:'tp',fNote:'note'};
+function paint(){
+ const R=rate(),k=mk(),old=!mkFresh(),z=size(R.r),pr=PAIRS[D.pair],ret=D.mode==='retro',ed=!!D.id;
+ document.querySelectorAll('.b[data-k]').forEach(b=>{const[a,c]=b.dataset.k.split('.'),v=b.dataset.v;let on=false;
+  if(a==='g')on=D.g[c]===v;else if(a==='f')on=!!D.flags[c];else if(a==='b')on=c==='ny'?nyOn():!!D.bonus[c];
+  else if(a==='x'){on=!!D.ex[c];b.classList.toggle('y',D.ex[c]===1);b.classList.toggle('n',D.ex[c]===-1)}
+  else if(a==='mks'||a==='mki'){on=k[a[2]]===v;b.classList.toggle('old',on&&old)}
+  else if(a==='base')on=P.base===v;else if(a==='act')return;else on=D[a]===v;
+  b.setAttribute('aria-pressed',on)});
+ for(const[i,f]of Object.entries(F))if(document.activeElement!==$(i))$(i).value=D[f]||'';
+ if(document.activeElement!==$('fAcct'))$('fAcct').value=P.acct;
+ $('clean').setAttribute('aria-pressed',D.clean);
+ $('mkOk').hidden=!(old&&k.s);
+ $('mkAt').textContent=own()?'jaký byl v tu chvíli':!k.at?'nastav jednou ráno':old?'z '+nice(ymd(new Date(k.at))).slice(3)+', potvrď':'nastaveno dnes '+hm(new Date(k.at));
+ const au=(e,o)=>{e.dataset.o=o==null?'':o?'y':'n';e.textContent=o==null?'–':o?'✓':'✗'};au($('a4h'),R.h4);au($('aTm'),R.tm);
+ const t=tNow();$('tmS').textContent=early()?'limitku zadej až v 9:00':t?(D.time||own()?'':'teď ')+t.replace(/^0/,'')+' · '+sess(t):'';
+ $('tmB').hidden=own()||!$('tmBox').hidden;if(own())$('tmBox').hidden=true;else if(D.time)$('tmBox').hidden=false;
+ $('sig').dataset.r=R.r;$('sL').textContent=R.r==='-'?'–':R.r;
+ $('sM').textContent=R.r==='A'?'Beru, plný risk':R.r==='B'?'Beru, poloviční risk':R.r==='C'?'Neberu':'Zbývá '+R.left.length;
+ const cap=s=>s[0].toUpperCase()+s.slice(1);
+ $('sS').textContent=R.r==='C'?cap(R.fail.slice(0,2).join(', '))+(R.fail.length>2?` a další ${R.fail.length-2}`:''):R.r==='-'?cap(R.left.join(', ')):`${R.pts} ${R.pts<5?'body':'bodů'}${z.lot>0?' · '+cz(z.lot)+' lotu':' · doplň SL a lot se spočítá'}`;
+ $('lSl').textContent=`SL (${pr.u})`;$('lTp').textContent=`TP (${pr.u})`;
+ $('cRR').textContent=z.rr>0?cz(z.rr):'–';$('cLot').textContent=z.lot>0?cz(z.lot):'–';$('cRisk').textContent=z.pct>0?cz(z.pct,z.pct*10%1?2:1)+' %':'–';
+ $('cNote').textContent=z.rr>0&&z.rr<2?'RR je pod 2, plán chce aspoň 2.':z.amt>0&&z.lot>0?`Riskuješ ${cz(z.lot*z.sl*pr.val,0)} USD. Hodnotu bodu ověř u brokera.`:'';
+ $('acctS').textContent=`Účet ${cz(num(P.acct),0)} USD, plný risk ${P.base.replace('.',',')} %`;
+ const xn=Object.values(D.ex).filter(Boolean).length;$('moreS').textContent=xn?`vybráno ${xn}`:'jen pro záznam';
+ $('retro').hidden=!own();$('retroH').textContent=ed?'Úprava záznamu':'Zpětný zápis';
+ const w=ret&&D.kindR!=='taken'?'':ed?'':day();$('dayWarn').hidden=!w;$('dayWarn').textContent=w;
+ $('goNow').hidden=!!own();$('toRetro').hidden=!!own();$('saveR').hidden=!own();
+ $('take').disabled=!'AB'.includes(R.r);$('take').textContent='AB'.includes(R.r)?`Beru (${R.r})`:'Beru';
+ $('take').classList.toggle('pri',R.r!=='C');$('skip').classList.toggle('pri',R.r==='C');$('skip').textContent=R.r==='C'?'Uložit skip':'Skip';
+ $('why').hidden=!D.ask;
+ $('saveR').textContent=ed?'Uložit změny':D.kindR==='taken'?'Uložit, obchod bez checklistu':'Uložit jako '+KIND[D.kindR].toLowerCase();
+ local();
+}
+
+/* ---------- ukládání ---------- */
+const chain={};
+function put(rec){OUT[rec.id]={rec};local();list();return flush(rec.id)}
+function drop(id){OUT[id]={del:true};local();list();return flush(id)}
+function flush(id){
+ return chain[id]=(chain[id]||Promise.resolve()).then(async()=>{
+  const o=OUT[id];if(!o||!db)return;
+  try{const ref=db.doc('trades/'+id);if(o.del)await ref.delete();else await ref.set(JSON.parse(JSON.stringify(o.rec)));
+   if(OUT[id]===o){if(o.del)delete T[id];else T[id]=o.rec;delete OUT[id]}dbState='uloženo';
+  }catch(e){dbState='čeká na připojení'}
+  local();list();
+ });
+}
+let mt;const pushState=()=>{clearTimeout(mt);mt=setTimeout(()=>{if(db)db.doc('state/market').set({M,P}).catch(()=>{})},600)};
+
+function build(kind,noList){
+ const R=rate(),z=size(R.r),k=mk(),old=D.id?all().find(x=>x.id===D.id):null,t=tNow()||'00:00',w=day();
+ const bonus=Object.fromEntries(BONUS.map(([i])=>[i,i==='ny'?nyOn():!!D.bonus[i]]));
+ const why=kind==='skipped'?(R.r==='C'?R.fail.join(', '):D.reason):'';
+ let ok=true,br='';
+ if(kind==='taken'){br=noList?'bez checklistu':w?(w.includes('ztrátu')?'obchod po ztrátě':'nad limit 2 obchodů'):'';ok=!br&&'AB'.includes(R.r)}
+ if(kind==='skipped'&&'AB'.includes(R.r)&&D.reason==='pocit')ok=false;
+ return{...(old||{}),id:old?old.id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),ver:VER,made:old?old.made:new Date().toISOString(),
+  kind,back:D.mode==='retro'||!!old?.back,noList:!!noList,date:dNow(),time:t,sess:sess(t),pair:D.pair,side:D.side,mkS:k.s||'',mkI:k.i||'',
+  g:{...D.g},flags:{...D.flags},clean:D.clean,bonus,ex:{...D.ex},src:D.src,rating:R.r,pts:R.pts,sl:z.sl||null,tp:z.tp||null,rr:z.rr||null,lot:kind==='taken'&&z.lot>0?z.lot:null,pct:kind==='taken'?z.pct:null,
+  why,note:D.note.trim(),planOk:ok,broke:br,res:old?.res||'',R:old?.R??null,notion:old?.notion||null};
+}
+async function save(kind,noList){
+ if(!D.side){toast('Vyber long nebo short');return}
+ const rec=build(kind,noList),keep={pair:D.pair,src:D.src};D={...fresh(),...keep};$('tmBox').hidden=true;$('moreD').open=false;
+ paint();window.scrollTo({top:0});toast(rec.kind==='taken'?'Uloženo mezi vzaté':'Uloženo jako '+KIND[rec.kind].toLowerCase());
+ await put(rec);if(P.notion)await toNotion(rec.id);
+}
+const find=id=>all().find(x=>x.id===id);
+
+/* ---------- Notion ---------- */
+const YN=b=>b?'__YES__':'__NO__';
+function props(r){
+ const[y,m,d]=r.date.split('-').map(Number),dir=r.side==='long'?'u':'d';
+ return{'Datum':`${d}.${m}.${y} ${r.time.replace(/^0/,'')}`,'PAIR':PAIRS[r.pair].n,'TYPE':r.side,'STATUS':r.kind.toUpperCase(),
+  'SESSION':{Frankfurt:'FRANKFURT',London:'LONDON',NY:'NY'}[r.sess]||'none','Setup':'S&D zóna','VSTUP':'LIMIT','Zdroj':r.src,
+  'Body':r.rating==='-'?null:r.pts,'Red flag':YN(r.rating==='C'),'Proti trendu':YN(r.mkS&&r.mkS!==dir),'PLAN DODRZEN':YN(r.planOk),'RR plán':r.rr||null,
+  'RESULT':{TP:'win',SL:'lose',BE:'break even'}[r.res]||null,'R výsledek':r.kind==='taken'?r.R:null};
+}
+function body(r){
+ const yn=v=>v==='y'?'ano':v==='n'?'ne':'nevyplněno',ar={u:'nahoru',d:'dolů','':'nevyplněno'};
+ const fl=FLAGS.filter(f=>r.flags[f[0]]).map(f=>f[1]),bo=BONUS.filter(b=>r.bonus[b[0]]).map(b=>b[1]);
+ const ex=EXTRA.filter(e=>r.ex[e[0]]).map(e=>e[1]+(r.ex[e[0]]<0?' (proti)':''));
+ return[`**Rating ${r.rating==='-'?'neúplný':r.rating}**, pravidla v${r.ver}${r.broke?', porušeno: '+r.broke:''}${r.back?', zapsáno zpětně':''}`,
+  `- 4H swing ${ar[r.mkS]}, 4H internal ${ar[r.mkI]}`,`- 15M swing ve směru: ${yn(r.g.s15)}, 15M internal ve směru: ${yn(r.g.i15)}, bez zpráv: ${yn(r.g.news)}`,
+  `- Red flagy: ${fl.join(', ')||(r.clean?'žádný':'nevyplněno')}`,`- Bonusy: ${bo.join(', ')||'žádný'}`,ex.length?`- Další konfluence: ${ex.join(', ')}`:'',
+  `- SL ${xl(r.sl)||'–'}, TP ${xl(r.tp)||'–'}, RR ${xl(r.rr)||'–'}${r.lot?', lot '+xl(r.lot):''}`,r.why?`- Proč skip: ${r.why}`:'',
+  '### Poznámka',r.note||'','### Screenshot',''].filter((x,i,a)=>x!==''||i>=a.length-4).join('\n');
+}
+const nErr=e=>({server_not_connected:'Notion není připojený v Claude',needs_reauth:'Notion chce znovu přihlásit',approval_required:'Čeká na tvoje povolení',consent_required:'Čeká na tvoje povolení',not_in_manifest:'Notion má tahle stránka vypnutý',tool_error:'Notion zápis odmítl',rate_limited:'Moc zápisů najednou, zkus za chvíli'}[e?.code]||'Nejisté, zkontroluj Notion, než pošleš znovu');
+async function toNotion(id){
+ let r=find(id);if(!r||!mcp){return}
+ try{
+  if(r.notion?.id){await mcp.callTool('Notion','notion-update-page',{page_id:r.notion.id,command:'update_properties',properties:props(r)});r={...find(id),notion:{...r.notion,err:''}}}
+  else{
+   const x=await mcp.callTool('Notion','notion-create-pages',{parent:{type:'data_source_id',data_source_id:NS},allow_async:false,pages:[{icon:'💸',properties:Object.fromEntries(Object.entries(props(r)).filter(e=>e[1]!=null)),content:body(r)}]});
+   const s=JSON.stringify(x.payload??x.content??''),u=s.match(/https:\/\/(?:app|www)\.notion\.(?:com|so)\/[^"\\\s?)]+/),i=(u?u[0]:s).replace(/-/g,'').match(/[0-9a-f]{32}/);
+   r={...find(id),notion:{id:i?i[0]:'',url:u?u[0]:'',err:i?'':'Zapsáno, ale odkaz se nevrátil'}};
+  }
+ }catch(e){r={...find(id),notion:{...(r.notion||{}),err:nErr(e)}}}
+ if(find(id))await put(r);
+}
+
+/* ---------- přehled týdne ---------- */
+const RES={TP:'TP',SL:'SL',BE:'BE',NF:'Nevyplněno'};
+let hold=false;
+function list(){
+ const A=all();$('tabB').textContent='Obchody'+(A.filter(r=>r.kind==='taken'&&!r.res).length?` (${A.filter(r=>r.kind==='taken'&&!r.res).length})`:'');
+ if(view!=='B')return;if($('rows').contains(document.activeElement)&&document.activeElement.tagName==='INPUT'){hold=true;return}hold=false;
+ const a=ymd(wk),e=new Date(wk);e.setDate(e.getDate()+6);const z=ymd(e),W=A.filter(r=>r.date>=a&&r.date<=z),n=wkNo(wk);
+ const tk=W.filter(r=>r.kind==='taken'&&r.res!=='NF'),R=tk.reduce((s,r)=>s+(r.R||0),0);
+ $('wkT').textContent=`Týden ${n.n} · ${wk.getDate()}. ${wk.getMonth()+1}. – ${e.getDate()}. ${e.getMonth()+1}.`;
+ const c=k=>W.filter(r=>r.kind===k).length;
+ $('nums').innerHTML=[[tk.length,'vzaté'],[c('skipped'),'skipped'],[c('missed'),'missed'],[(R>0?'+':'')+xl(R||0)||'0','R']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+ const row=r=>{
+  const res=r.kind==='taken'?['TP','SL','BE','NF']:['TP','SL'];
+  return`<div class="tr"><b data-r="${esc(r.rating)}">${r.rating==='-'?'–':esc(r.rating)}</b><div><p class="m">${esc(PAIRS[r.pair]?.n)} ${esc(r.side)}${r.R!=null&&r.kind==='taken'?' · '+(r.R>0?'+':'')+xl(r.R)+' R':r.res?' · '+(r.kind==='taken'?RES[r.res]:r.res==='TP'?'vyšel by':'nevyšel by'):''}</p>
+  <p class="d">${nice(r.date)} ${esc(r.time.replace(/^0/,''))} · ${esc(r.sess)}${r.rr?' · RR '+xl(r.rr):''}${r.lot?' · '+xl(r.lot)+' lotu':''}</p>${r.broke||r.why||r.note?`<p class="d">${[r.broke&&'Porušeno: '+esc(r.broke),r.why&&'Důvod: '+esc(r.why),esc(r.note)].filter(Boolean).join(' · ')}</p>`:''}</div>
+  <div class="act" role="group" aria-label="Výsledek">${res.map(x=>`<button type="button" class="b" data-act="res" data-id="${esc(r.id)}" data-x="${x}" aria-pressed="${r.res===x}">${r.kind==='taken'?RES[x]:x==='TP'?'Vyšel by':'Nevyšel by'}</button>`).join('')}${r.kind==='taken'&&(r.res==='TP'||r.res==='BE'||r.res==='SL')?`<input data-r="${esc(r.id)}" id="R${esc(r.id)}" inputmode="decimal" aria-label="Výsledek v R" value="${xl(r.R)}"><span>R</span>`:''}</div>
+  <div class="act"><button type="button" class="lnk" data-act="edit" data-id="${esc(r.id)}">Upravit</button><button type="button" class="lnk" data-act="del" data-id="${esc(r.id)}">Smazat</button>${/^https:\/\//.test(r.notion?.url||'')?`<a class="lnk" style="display:inline-flex;align-items:center" href="${esc(r.notion.url)}">Otevřít v Notionu</a>`:''}${r.notion?.err?`<span class="d" style="width:100%">${esc(r.notion.err)}</span>`:''}${(!r.notion?.id||r.notion.err)&&P.notion?`<button type="button" class="lnk" data-act="send" data-id="${esc(r.id)}">Poslat do Notionu</button>`:''}</div></div>`};
+ $('rows').innerHTML=['taken','skipped','missed'].map(k=>{const L=W.filter(r=>r.kind===k);return`<section class="grp"><h2>${KIND[k]}${k==='taken'?'':' setupy'}</h2>${L.length?L.map(row).join(''):`<p class="empty">Tenhle týden nic.</p>`}</section>`}).join('');
+ const yr=String(new Date().getFullYear()),nl=A.filter(r=>r.kind==='taken'&&r.noList&&r.date.startsWith(yr)).length;
+ $('nOn').setAttribute('aria-pressed',P.notion);
+ $('stat').textContent=`Obchody bez checklistu v roce ${yr}: ${nl}, limit je 5. Data: ${Object.keys(OUT).length?'čeká na uložení '+Object.keys(OUT).length:dbState}.`;
+}
+$('rows').addEventListener('click',ev=>{
+ const b=ev.target.closest('[data-act]');if(!b)return;const r=find(b.dataset.id);if(!r)return;const a=b.dataset.act;
+ if(a==='res'){const x=r.res===b.dataset.x?'':b.dataset.x;const n={...r,res:x,R:r.kind!=='taken'?null:x==='TP'?r.rr:x==='SL'?-1:x==='BE'?0:null};put(n).then(()=>P.notion&&toNotion(n.id))}
+ else if(a==='del'){if(b.dataset.arm){drop(r.id);toast('Smazáno tady. V Notionu záznam zůstal.')}else{b.dataset.arm=1;b.textContent='Opravdu smazat?';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Smazat'}},2500)}}
+ else if(a==='send')toNotion(r.id);
+ else if(a==='edit'){D={...fresh(),mode:'now',id:r.id,kindR:r.kind,pair:r.pair,side:r.side,time:r.time,date:r.date,mk:{s:r.mkS,i:r.mkI},g:{...r.g},flags:{...r.flags},clean:r.clean,bonus:{...r.bonus},ny:r.bonus.ny,ex:{...r.ex},src:r.src,sl:xl(r.sl),tp:xl(r.tp),note:r.note,reason:WHY.includes(r.why)?r.why:'',noList:r.noList};show('A')}
+});
+$('rows').addEventListener('change',ev=>{const i=ev.target.closest('input[data-r]');if(!i)return;const r=find(i.dataset.r),v=num(i.value);if(!r)return;i.blur();const n={...r,R:Number.isNaN(v)?null:r2(v)};put(n).then(()=>P.notion&&toNotion(n.id))});
+$('rows').addEventListener('focusout',()=>setTimeout(()=>hold&&list(),0));
+
+/* ---------- Excel ---------- */
+const tri=(v,d)=>!v?'':v===d?1:-1,yn1=v=>v==='y'?1:v==='n'?-1:'';
+const COLS=[['Datum',r=>r.date.split('-').reverse().join('.')],['Den',r=>DAY[pd(r.date).getDay()]],['Čas',r=>r.time],['Týden',r=>wkNo(pd(r.date)).n],['Stav',r=>KIND[r.kind]],['Pár',r=>PAIRS[r.pair].n],['Směr',r=>r.side],['Session',r=>r.sess],['Rating',r=>r.rating==='-'?'':r.rating],['Body',r=>r.rating==='-'?'':r.pts],
+ ['4H swing',r=>tri(r.mkS,r.side==='long'?'u':'d')],['4H internal',r=>tri(r.mkI,r.side==='long'?'u':'d')],['15M swing',r=>yn1(r.g.s15)],['15M internal',r=>yn1(r.g.i15)],['Bez zpráv',r=>yn1(r.g.news)],
+ ...FLAGS.map(([i],n)=>[['RF malá zóna','RF zóna za SL','RF 2. test dOpen/po TP','RF opačná 4H zóna','RF pochybnost'][n],r=>r.flags[i]?1:r.clean?0:'']),
+ ...BONUS.map(([i],n)=>[['NY','Fib/GP','dOpen 1. test','4H S&D'][n],r=>r.bonus[i]?1:0]),...EXTRA.map(([i,t])=>[t,r=>r.ex[i]||0]),
+ ['SL',r=>xl(r.sl)],['TP',r=>xl(r.tp)],['RR plán',r=>xl(r.rr)],['Lot',r=>xl(r.lot)],['Risk %',r=>xl(r.pct)],['Výsledek',r=>RES[r.res]||''],['R',r=>xl(r.R)],['Plán dodržen',r=>r.planOk?1:0],['Porušeno',r=>r.broke],['Důvod skipu',r=>r.why],['Zdroj',r=>r.src],['Zapsáno zpětně',r=>r.back?1:0],['Verze',r=>'v'+r.ver],['Poznámka',r=>r.note]];
+const tsv=L=>L.map(r=>COLS.map(c=>String(c[1](r)??'').replace(/[\t\r\n]+/g,' ').replace(/^([=+@])/,"'$1")).join('\t')).join('\n');
+function copy(t,n){if(!n){toast('Zatím není co kopírovat');return}const f=()=>{const a=$('cpF');a.hidden=false;a.value=t;a.focus();a.select();toast('Označeno, zkopíruj ručně')};
+ try{navigator.clipboard.writeText(t).then(()=>toast(`Zkopírováno řádků: ${n}`),f)}catch(e){f()}}
+$('cpW').onclick=()=>{const a=ymd(wk),e=new Date(wk);e.setDate(e.getDate()+6);const L=all().filter(r=>r.date>=a&&r.date<=ymd(e)).reverse();copy(tsv(L),L.length)};
+$('cpA').onclick=()=>{const L=all().reverse();copy(COLS.map(c=>c[0]).join('\t')+'\n'+tsv(L),L.length)};
+$('nOn').onclick=()=>{P.notion=!P.notion;local();pushState();list()};
+
+/* ---------- události ---------- */
+let tt;function toast(m){clearTimeout(tt);$('toast').textContent=m;$('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,2600)}
+function show(v){view=v;$('vA').hidden=$('go').hidden=$('sig').hidden=v!=='A';$('vB').hidden=v!=='B';$('tabA').setAttribute('aria-pressed',v==='A');$('tabB').setAttribute('aria-pressed',v==='B');window.scrollTo({top:0});v==='A'?paint():list()}
+$('tabA').onclick=()=>show('A');$('tabB').onclick=()=>show('B');
+document.querySelectorAll('#vA,#go').forEach(el=>el.addEventListener('click',ev=>{
+ const b=ev.target.closest('.b[data-k]');if(!b)return;const[a,c]=b.dataset.k.split('.'),v=b.dataset.v;
+ if(a==='g')D.g[c]=D.g[c]===v?'':v;
+ else if(a==='f'){D.flags[c]=!D.flags[c];if(D.flags[c])D.clean=false}
+ else if(a==='b'){if(c==='ny')D.ny=!nyOn();else D.bonus[c]=!D.bonus[c]}
+ else if(a==='x')D.ex[c]=D.ex[c]===1?-1:D.ex[c]===-1?0:1;
+ else if(a==='mks'||a==='mki'){if(own())D.mk[a[2]]=v;else{M[D.pair]={...M[D.pair],[a[2]]:v,at:new Date().toISOString()};pushState()}}
+ else if(a==='base'){P.base=v;pushState()}
+ else if(a==='reason'){D.reason=v;paint();save('skipped');return}
+ else D[a]=v;
+ paint()}));
+$('mkOk').onclick=()=>{M[D.pair].at=new Date().toISOString();pushState();paint()};
+$('clean').onclick=()=>{D.clean=!D.clean;if(D.clean)D.flags={};paint()};
+$('tmB').onclick=()=>{$('tmBox').hidden=false;$('tmB').hidden=true;$('fTime').focus()};
+for(const[i,f]of Object.entries(F))$(i).addEventListener('input',()=>{D[f]=$(i).value;paint()});
+$('fAcct').addEventListener('input',()=>{P.acct=$('fAcct').value;pushState();paint()});
+$('take').onclick=()=>save('taken');
+$('skip').onclick=()=>{if(!D.side){toast('Vyber long nebo short');return}if(rate().r==='C')save('skipped');else{D.ask=!D.ask;paint()}};
+$('toRetro').onclick=()=>{D.mode='retro';D.date=D.date||ymd(new Date());D.mk={...M[D.pair]};paint();window.scrollTo({top:0})};
+$('retroX').onclick=()=>{const w=D.id;D=fresh();show(w?'B':'A')};
+$('saveR').onclick=()=>{if(!D.date||!D.time){toast('Doplň datum a čas');return}const ed=D.id;save(D.kindR,ed?D.noList&&D.kindR==='taken':D.kindR==='taken').then(()=>{});if(ed)show('B')};
+$('wkP').onclick=()=>{wk.setDate(wk.getDate()-7);list()};$('wkN').onclick=()=>{wk.setDate(wk.getDate()+7);list()};
+setInterval(()=>{if(view==='A'&&!own()&&!D.time)paint()},30000);
+
+/* ---------- start ---------- */
+function start(h){if(h?.D){D={...fresh(),...h.D};view=h.view||'A'}show(view)}
+window.claude?.hot?.snapshot?.(()=>({D,view}));
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+if(window.claude?.use){
+ claude.use('mcp').then(m=>{mcp=m}).catch(()=>{});
+ claude.use('db').then(d=>{
+  if(!d){dbState='jen v tomhle zařízení';list();return}db=d;
+  const late=setTimeout(()=>{dbState='zatím nedostupné, zápisy čekají v zařízení';list()},10000);
+  d.collection('trades').orderBy('made','desc').limit(1000).onSnapshot(s=>{
+   if(!s.metadata.fromCache){clearTimeout(late);dbState='uloženo';T={}}
+   s.docs.forEach(x=>{const v=x.data();if(v&&v.id)T[x.id]=v});local();list()},()=>{clearTimeout(late);dbState='úložiště odpojeno, obnov stránku';list()});
+  d.doc('state/market').onSnapshot(s=>{const v=s.data();if(!v)return;for(const k of Object.keys(PAIRS)){const n=v.M?.[k];if(n?.at&&(!M[k].at||n.at>M[k].at))M[k]=n}if(v.P&&!s.metadata.hasPendingWrites&&document.activeElement!==$('fAcct'))P={...P,...v.P};if(view==='A')paint()},()=>{});
+  Object.keys(OUT).forEach(flush);
+ }).catch(()=>{dbState='jen v tomhle zařízení';list()});
+}else dbState='jen v tomhle zařízení';
+}
+</script>
+</body>
+</html>
